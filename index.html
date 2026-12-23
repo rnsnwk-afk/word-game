@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Угадай слово</title><meta name="description" content="Угадайте слово из пяти букв за шесть попыток.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@500;600&family=Unbounded:wght@800&display=swap">
+<style>
+:root{color-scheme:light;--spring:cubic-bezier(.34,1.56,.64,1);--bg:#ffe27a;--w:min(calc(100vw - 20px),540px);--t:min(calc((100vw - 70px)/5),calc((100dvh - 372px)/6),66px);--pat:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cpath d='M24 74l22-54 22 54M32 56h28' fill='none' stroke='%23ffd24d' stroke-width='12' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M112 106h36M112 106v48h20q18 0 18-14t-18-14h-20' fill='none' stroke='%23ffd24d' stroke-width='12' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:var(--bg);color:#141414;font:600 16px/1.35 "Golos Text",system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;gap:16px;padding:16px;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;overflow-x:clip}
+/* медленно плывущий узор на фоне */
+.bg{position:fixed;inset:0;overflow:hidden;z-index:-1}.bg::before{content:"";position:absolute;inset:-180px 0 0 -180px;background:var(--pat);animation:drift 26s linear infinite}@keyframes drift{to{transform:translate(180px,180px)}}
+.fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:20}
+header,.row{width:var(--w);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+h1{margin:0;font:800 clamp(25px,7.4vw,40px)/1 Unbounded,system-ui,sans-serif;letter-spacing:.045em;white-space:pre;color:#fff;-webkit-text-stroke:.17em #141414;paint-order:stroke fill;filter:drop-shadow(2px 4px 0 #14141438)}
+h1 span{display:inline-block;animation:letter .6s var(--spring) backwards;animation-delay:calc(var(--i)*45ms)}@keyframes letter{from{opacity:0;transform:translateY(-26px) rotate(-14deg) scale(.6)}}
+.num{display:flex;gap:8px}.num div{background:#141414;color:#ffffffb8;border-radius:13px;padding:6px 12px 7px;min-width:70px;text-align:center;font-size:13px}.num b{display:block;color:#fff;font-size:21px;line-height:1.1;font-variant-numeric:tabular-nums}.num .up{animation:up .35s var(--spring)}@keyframes up{40%{transform:scale(1.28);color:#ffd02e}}
+button,select{font:inherit;color:inherit;min-height:46px;padding:8px 16px;background:#fff;border:3px solid #141414;border-radius:14px;box-shadow:0 5px 0 #141414;cursor:pointer;transition:transform .22s var(--spring),box-shadow .22s var(--spring),background .2s,opacity .2s}
+@media(hover:hover){button:hover{transform:translateY(-2px);box-shadow:0 7px 0 #141414}}button:active{transform:translateY(5px);box-shadow:0 0 0 #141414;transition-duration:.06s}button:disabled{opacity:.45;cursor:default}:focus-visible{outline:3px solid #2f45ff;outline-offset:3px}
+.wrap{position:relative;width:var(--w)}
+.msg{position:absolute;inset:0;z-index:5;display:grid;place-content:center;justify-items:center;gap:14px;text-align:center;padding:20px;background:#14141494;color:#fff;border-radius:22px;transition:opacity .3s,visibility .3s}.msg>*{transition:transform .5s var(--spring),opacity .3s,box-shadow .2s}.msg:not([hidden]),.msg:not([hidden])>*{transition-delay:var(--wait,0s)}
+.msg[hidden]{display:grid;opacity:0;visibility:hidden;pointer-events:none}.msg[hidden]>*{transform:translateY(22px) scale(.8);opacity:0}
+.msg b{font:800 clamp(24px,7vw,38px)/1.1 Unbounded,system-ui,sans-serif;letter-spacing:-.03em}.msg p{margin:0;font-size:17px}.msg b,.msg p{text-shadow:0 2px 0 #141414,0 0 14px #141414}.msg button{color:#141414;background:#ffd02e;font-size:18px;min-height:54px;padding-inline:28px}.msg:not([hidden]) button:active{transform:translateY(5px);transition-delay:0s}
+p.tip{margin:0;width:var(--w);font-size:15px;font-weight:500}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+header{width:max(var(--w),min(100vw - 32px,360px));container-type:inline-size;flex-wrap:nowrap;gap:8px}h1{font-size:clamp(17px,6.400cqw,38px)}body{padding-inline:10px;gap:12px}#b{display:grid;gap:6px;justify-content:center;position:relative}.r{display:grid;grid-template-columns:repeat(5,var(--t));gap:6px;perspective:700px}
+.r i{height:var(--t);display:grid;place-items:center;font:800 calc(var(--t)*.5)/1 Unbounded,system-ui,sans-serif;text-transform:uppercase;background:#fff;border:3px solid #141414;border-radius:13px;box-shadow:0 4px 0 #141414;color:#141414;opacity:.55;transition:opacity .2s}.r i.in{opacity:1;animation:typed .26s var(--spring)}@keyframes typed{from{transform:scale(.72)}}
+.r i.ok{--c:#35d993}.r i.near{--c:#ffad3c}.r i.no{--c:#5a5566;--k:#fff}.r i.ok,.r i.near,.r i.no{opacity:1;background:var(--c);color:var(--k,#141414);animation:flip .58s ease-in-out var(--d) backwards}@keyframes flip{0%{transform:none;background:#fff;color:#141414}49.9%{transform:rotateX(90deg);background:#fff;color:#141414}50%{transform:rotateX(-90deg);background:var(--c);color:var(--k,#141414)}100%{transform:none}}
+.r.win i{animation:jump .62s var(--spring) var(--d)}@keyframes jump{35%{transform:translateY(-24px) scale(1.06)}}.r.bad{animation:shake .4s}@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+#say{min-height:28px;margin:0;font-size:18px;text-align:center;display:flex;align-items:center;gap:12px}#say button{min-height:44px;background:#141414;color:#fff}#say.pop{animation:letter .45s var(--spring)}
+#k{width:var(--w);display:grid;gap:6px}#k div{display:flex;gap:4px;justify-content:center}#k button{flex:1 1 0;max-width:46px;min-height:48px;padding:0;font-size:17px;border-width:2px;border-radius:9px;box-shadow:0 3px 0 #141414;text-transform:uppercase;transition:transform .15s var(--spring),background .4s,color .4s}#k button.w{flex:1.500 1 0;max-width:72px;background:#141414;color:#fff;display:grid;place-items:center}#k .ok{background:#35d993}#k .near{background:#ffad3c}#k .no{background:#5a5566;color:#fff}
+</style></head><body>
+<div class="bg" aria-hidden="true"></div>
+<header><h1>Слово</h1><div class="num"><div>Угадано<b id="wins">0</b></div><div>Подряд<b id="streak">0</b></div></div></header><div id="b" role="img" aria-label="Поле с попытками"></div><p id="say" role="status">Слово из пяти букв, шесть попыток</p><div id="k"></div>
+<script>
+const $=id=>document.getElementById(id);
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+const load=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}};
+const CALM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+// заголовок по буквам
+{const h=document.querySelector('h1'),s=h.textContent;h.setAttribute('aria-label',s);h.innerHTML=[...s].map((c,i)=>`<span aria-hidden="true" style="--i:${i}">${c}</span>`).join('')}
+// число плавно добегает до нового значения
+const shown={};function num(id,v){const el=$(id),from=shown[id]??v,t0=performance.now();shown[id]=v;if(from===v||CALM||v<from){el.textContent=v;return}
+ el.classList.remove('up');void el.offsetWidth;el.classList.add('up');(function f(t){if(shown[id]!==v)return;const p=Math.min(1,Math.max(0,(t-t0)/350));el.textContent=Math.round(from+(v-from)*(1-(1-p)**3));if(p<1)requestAnimationFrame(f)})(t0)}
+// частицы: точки, кольца, конфетти и всплывающий текст
+const fx=document.createElement('canvas'),fc=fx.getContext('2d');fx.className='fx';document.body.append(fx);let parts=[],fxLast=0,fxOn=false;
+const HAPPY=['#ff5a36','#ffd02e','#2f45ff','#35d993','#c9a2ff','#ffffff'];
+function emit(o){if(CALM||parts.length>700)return;parts.push({type:'dot',vx:0,vy:0,g:0,r:5,life:.7,age:0,rot:0,vr:0,...o});if(!fxOn){fxOn=true;const d=Math.min(devicePixelRatio,2);fx.width=innerWidth*d;fx.height=innerHeight*d;fc.setTransform(d,0,0,d,0,0);fxLast=performance.now();requestAnimationFrame(fxTick)}}
+function burst(x,y,cols,n=14,pow=230,r=5){for(let i=0;i<n;i++){const a=i/n*6.283+Math.random()*.5,v=pow*(.45+Math.random()*.55);emit({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-50,g:420,r:r*(.5+Math.random()*.7),c:cols[i%cols.length],life:.45+Math.random()*.35})}}
+const ring=(x,y,c,r)=>emit({type:'ring',x,y,c,r,life:.45});
+const label=(x,y,s,c='#fff')=>emit({type:'text',x,y,vy:-75,s,c,r:22,life:.9});
+function confetti(){for(let i=0;i<130;i++){const l=i%2;emit({type:'paper',x:l?-10:innerWidth+10,y:innerHeight*.62,vx:(l?1:-1)*(120+Math.random()*innerWidth*1.1),vy:-450-Math.random()*520,g:760,r:5+Math.random()*5,c:HAPPY[i%6],rot:Math.random()*6,vr:-9+Math.random()*18,life:2+Math.random()})}}
+function fxTick(t){const d=Math.max(0,Math.min((t-fxLast)/1000,.04));fxLast=t;fc.clearRect(0,0,innerWidth,innerHeight);
+ parts=parts.filter(p=>(p.age+=d)<p.life);
+ for(const p of parts){const k=p.age/p.life,slow=Math.exp(-2.2*d);p.vx*=slow;p.vy=p.vy*(p.type==='text'?1:slow)+p.g*d;p.x+=p.vx*d;p.y+=p.vy*d;p.rot+=p.vr*d;fc.save();fc.translate(p.x,p.y);fc.globalAlpha=Math.min(1,(1-k)*2.5);fc.fillStyle=fc.strokeStyle=p.c;
+  if(p.type==='dot'){fc.beginPath();fc.arc(0,0,p.r*(1-k*k),0,7);fc.fill()}
+  else if(p.type==='ring'){fc.lineWidth=6*(1-k);fc.beginPath();fc.arc(0,0,p.r*(1-(1-k)**3),0,7);fc.stroke()}
+  else if(p.type==='paper'){fc.rotate(p.rot);fc.scale(1,Math.cos(p.age*9+p.rot));fc.fillRect(-p.r,-p.r*.6,p.r*2,p.r*1.2)}
+  else{const z=k<.15?.4+k*4.6:1.1-Math.min(.1,(k-.15)*.6);fc.scale(z,z);fc.font=`800 ${p.r}px Unbounded,system-ui,sans-serif`;fc.textAlign='center';fc.lineJoin='round';fc.lineWidth=7;fc.strokeStyle='#141414';fc.strokeText(p.s,0,0);fc.fillText(p.s,0,0)}
+  fc.restore()}
+ if(parts.length)requestAnimationFrame(fxTick);else{fxOn=false;fc.clearRect(0,0,innerWidth,innerHeight)}}
+const WORDS='авеню агент адрес актер алмаз амбар ангар арбуз арена атлас багаж базар балет банан банка барон башня белка берег билет блеск блюдо бобер буква букет булка вагон ванна вафля ведро весна ветер ветка вечер вилка вишня водка волна ворон время выбор вывод выход гамак гараж герой глава глина гонка город грива гроза груда груша губка дверь девиз десна диван дождь доска драка дрова дятел живот жираф забор завод загар закат закон залив замок запад запах заряд зебра земля зерно игрок икона искра калач камин камыш канал канат карта каска катер кепка кисть книга кобра ковер козел колба колос комар комод конец копье корка кость кошка кровь крыша кубик кукла купол лампа лапша ласка лента лимон линия лодка ложка магия майка малыш маска масло мачта метро мешок минус миска молот мороз мотор музей мушка мышка набор навык народ наука норка носок нотка образ обрыв огонь озеро океан олень орден осень отдых отель пакет палец палка парад парус певец пенал перец песня песок печка пешка пират пирог пицца пламя плита повар поезд полка порог поход почта право проза птица пудра пчела радио район рампа ребус редис репка рифма робот роман рубин рубль рукав ручка рыбак рынок салат салют сапог сахар север сезон семья серия синус сироп скала скрип слива слово смена совет сокол сосна спина спорт ссора стена столб страх строй судья сумка сцена сырок тайна танец тапки театр тепло тесто топор точка трава трель треск тропа труба туман тыква уголь удача улица фасад ферма фикус фильм финиш фишка фокус форма халат хвост химия хобот холод хомяк цапля цветы центр цифра чайка чашка число чудак шапка шарик школа шляпа штора шутка щенок щетка экран эскиз юноша ягода якорь'.split(' ');
+const ROWS=['йцукенгшщзхъ','фывапролджэ','+ячсмитьбю-'],B=$('b'),K=$('k');let word,tries,cur,done,busy=false,st=load('word-stats')||{wins:0,streak:0,seen:[]};
+num('wins',st.wins);num('streak',st.streak);
+K.innerHTML=ROWS.map(r=>'<div>'+[...r].map(c=>c==='+'?'<button class="w" data-k="enter" aria-label="Проверить"><svg viewBox="0 0 24 24" width="24" fill="none" stroke="currentColor" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13l5 5L20 6"/></svg></button>':c==='-'?'<button class="w" data-k="back" aria-label="Стереть"><svg viewBox="0 0 24 24" width="24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5h12v14H9l-7-7zM13 10l4 4M17 10l-4 4"/></svg></button>':`<button data-k="${c}">${c}</button>`).join('')+'</div>').join('');
+// Сначала точные совпадения, потом буквы не на месте: повторы считаются верно
+function marks(g,w){const m=Array(5).fill('no'),left=[...w];for(let i=0;i<5;i++)if(g[i]===w[i]){m[i]='ok';left[i]=''}for(let i=0;i<5;i++)if(m[i]!=='ok'){const j=left.indexOf(g[i]);if(j>=0){m[i]='near';left[j]=''}}return m}
+const cellAt=(r,i)=>B.children[r].children[i];
+function say(s,btn){const e=$('say');e.textContent=s;if(btn){const b=document.createElement('button');b.textContent='Новое слово';b.onclick=()=>fresh();e.append(b)}e.classList.remove('pop');void e.offsetWidth;e.classList.add('pop')}
+function board(){B.innerHTML=Array(6).fill('<div class="r">'+Array(5).fill('<i></i>').join('')+'</div>').join('');K.querySelectorAll('button:not(.w)').forEach(b=>b.className='')}
+function paint(r,g,fast){marks(g,word).forEach((m,i)=>{const c=cellAt(r,i);c.textContent=g[i];c.style.setProperty('--d',(fast?r*60+i*50:i*170)+'ms');c.className=m})}
+function keysUp(){const rank={no:0,near:1,ok:2},best={};for(const g of tries)marks(g,word).forEach((m,i)=>{if(!(rank[best[g[i]]]>=rank[m]))best[g[i]]=m});for(const c in best){const b=K.querySelector(`[data-k="${c}"]`);if(b)b.className=best[c]}}
+const store=()=>save('word-game',{word,tries,done});
+function fresh(){let pool=WORDS.filter(w=>!st.seen.includes(w));if(!pool.length){st.seen=[];pool=WORDS}word=pool[Math.random()*pool.length|0];st.seen.push(word);save('word-stats',st);tries=[];cur='';done=busy=false;board();say('Слово из пяти букв, шесть попыток');store()}
+function press(k){if(done||busy)return;const r=tries.length;if(k==='back'){if(!cur)return;const c=cellAt(r,cur.length-1);c.textContent='';c.className='';cur=cur.slice(0,-1);return}
+ if(k==='enter'){if(cur.length<5){const q=B.children[r];q.classList.remove('bad');void q.offsetWidth;q.classList.add('bad');say('Нужно пять букв');return}return check()}
+ if(cur.length<5&&/^[а-я]$/.test(k)){const c=cellAt(r,cur.length);c.textContent=k;c.className='in';cur+=k}}
+function check(){const r=tries.length,g=cur;tries.push(g);cur='';busy=true;paint(r,g);const win=g===word;if(win||tries.length===6){done=true;st.wins+=win;st.streak=win?st.streak+1:0;save('word-stats',st)}store();const id=word;
+ setTimeout(()=>{if(word!==id)return;busy=false;keysUp();if(win){const q=B.children[r];[...q.children].forEach((c,i)=>{c.style.setProperty('--d',i*80+'ms');const b=c.getBoundingClientRect();setTimeout(()=>burst(b.left+b.width/2,b.top+b.height/2,['#35d993','#fff','#ffd02e'],9,220),i*80+150)});q.classList.add('win');confetti();num('wins',st.wins);num('streak',st.streak);say(['С первого раза!','Блестяще!','Отлично!','Хорошо!','Успели!','В последний момент!'][r],true)}else if(done){num('streak',0);say('Это было слово «'+word+'»',true)}else say('Осталось попыток: '+(6-tries.length))},CALM?0:1300)}
+K.addEventListener('click',e=>{const b=e.target.closest('button');if(b){press(b.dataset.k);if(e.detail)b.blur()}});
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;if(e.key==='Backspace')press('back');else if(e.key==='Enter'&&e.target.tagName!=='BUTTON')press('enter');else if(/^[а-яё]$/i.test(e.key))press(e.key.toLowerCase().replace('ё','е'))});
+const old=load('word-game');if(old?.word&&WORDS.includes(old.word)&&!old.done){word=old.word;tries=old.tries;cur='';done=false;board();tries.forEach((g,r)=>paint(r,g,true));keysUp();say('Осталось попыток: '+(6-tries.length))}else fresh();
+</script></body></html>
